@@ -36,3 +36,4 @@ jobs:
         with:
           name: EmuBench-Desktop-${{ matrix.target }}
           path: dist/gui/EmuBench-Desktop-${{ matrix.target }}.zip
+          retention-days: 3

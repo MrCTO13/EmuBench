@@ -165,3 +165,4 @@ jobs:
         with:
           name: emubench-${{ matrix.platform }}
           path: emubench-${{ matrix.platform }}.zip
+          retention-days: 3

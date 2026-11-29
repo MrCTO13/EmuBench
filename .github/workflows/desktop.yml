@@ -33,6 +33,7 @@ jobs:
         uses: mlugg/setup-zig@v2
         with:
           version: '0.15.2'
+          use-cache: false
       - name: Expose GNU make to the desktop CLI
         if: matrix.platform == 'windows-arm64'
         shell: msys2 {0}

@@ -61,4 +61,8 @@ cargo build --release --locked --manifest-path headless/Cargo.toml --lib --targe
 
 The ARM Linux build uses the established cargo-zigbuild route with glibc2.28. A direct Zig0.17 linker invocation rejected a Rust target flag; it is not the build recipe. Android produces an ARM64 executable plus a shared and static library. iOS produces libraries for a foreground host; it is not an installed mobile application. Both expose `int emubench_headless_run(int argc, const char *const *argv)` with four or five arguments, excluding the program name. The host supplies valid strings, stdin content, bundled compatible cores, private working storage and environment, and invokes the entry serially. The library rejects simultaneous in-process runs. iOS signing, device installation, execution and background scheduling are separate from a successful library build.
 
+The Android build sets the NDK r27 16 KiB linker options for its executable and shared library. An Android host linking the static library supplies those options to the final link. Hosts also need 16 KiB-compatible core libraries. Verify each Android ELF with the NDK's `llvm-readelf -lW` by checking every `LOAD` alignment and the `GNU_RELRO` range. [Android page-size guidance](https://developer.android.com/guide/practices/page-sizes)
+
+The iOS dynamic library uses the install name `@rpath/libemubench_headless.dylib`. Its host must configure a runtime search path for the bundled copy.
+
 Rust's standard library and the pinned `libc` crate are the only dependencies. Retain their distribution notices when shipping binaries. The repository MIT license and upstream libretro ABI attribution remain intact.

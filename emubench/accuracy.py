@@ -144,7 +144,6 @@ def label(expected, outcomes):
     for name in expected:
         value = outcomes.get(name)
         counts[value if value in ("pass", "fail", "unresolved") else "not run"] += 1
-    if counts["pass"] == len(expected):
-        return f"{len(expected)}/{len(expected)} checks passed"
-    words = {"pass": "passed", "fail": "failed", "unresolved": "unreadable", "not run": "not run"}
-    return " · ".join(f"{n} {words[k]}" for k, n in counts.items() if n)
+    words = {"fail": "failed", "unresolved": "unreadable", "not run": "not run"}
+    return " · ".join([f"{counts['pass']}/{len(expected)} checks passed"] +
+                      [f"{n} {words[k]}" for k, n in counts.items() if k != "pass" and n])

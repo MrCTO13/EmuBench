@@ -32,6 +32,8 @@ Result schema 2 carries all of the above. Schema 1 results (short windows, hashi
 
 A headline is only given when every console in the suite scored; otherwise it reads "partial (n/m consoles)". The reference ladder lives in `emubench/reference_eb1.json`. It was measured on 2026-11-27 on the reference device (RG35XX SP class, H700, performance governor, plugged in) with mGBA 0.10.5 and a pinned Snes9x libretro build, one accepted 3-pass run per scene; that device scores 1000 on both consoles. The reference builds fail some of their own checks (mGBA: ARM, Thumb; Snes9x: 65C816 basic), so the gate for those consoles is Memory and SPC700. Carter Circuit stays out of EmuBench 1 as a synthetic PPU sub-score because its loops idle in a VBlank wait.
 
+The exact reference cores are published so anyone can reproduce the ladder: `emubench reference` downloads the pinned core for your device from the `reference-eb1-draft-2` release and only keeps it when its SHA-256 matches `core_sha256`. The mGBA 0.10.5 core for Linux ARM64 is there now (MPL-2.0, unmodified source at commit 26b7884b). The pinned Snes9x build is not published yet.
+
 ## Desktop app
 
 The native Mac and Windows apps use the same measurement engine and on-device history as the CLI. Open EmuBench, pick a workload and emulator, then choose **Run benchmark**. The **History** tab opens frame charts and lets you publish a selected score. The first run downloads the emulator and its diagnostic files. Windows on Arm labels runs that use an x64 emulator. [Downloads and installation](https://emubench.games/download).

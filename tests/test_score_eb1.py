@@ -122,3 +122,51 @@ class EB1(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ReferenceCore(unittest.TestCase):
+    def setUp(self):
+        import hashlib, io, os, tempfile
+        from unittest import mock
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.env = mock.patch.dict(os.environ, {"EMUBENCH_HOME": self.tmp.name})
+        self.env.start()
+        self.addCleanup(self.env.stop)
+        self.payload = b"\x7fELF pinned reference core"
+        self.sha = hashlib.sha256(self.payload).hexdigest()
+        url = "https://github.com/MrCTO13/EmuBench/releases/download/reference-x/core.so"
+        self.ref = {"consoles": {"gba": {"core_sha256": self.sha,
+                                         "downloads": {"linux-arm64": {"url": url, "sha256": self.sha}}}}}
+        self.served = self.payload
+        self.calls = 0
+
+        def fake_open(request):
+            self.calls += 1
+            return io.BytesIO(self.served)
+        patcher = mock.patch("emubench.engines.open_upstream", fake_open)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def test_downloads_once_and_verifies(self):
+        path, why = score.reference_core("gba", "linux-arm64", self.ref)
+        self.assertIsNone(why)
+        self.assertEqual(path.read_bytes(), self.payload)
+        again, _ = score.reference_core("gba", "linux-arm64", self.ref)
+        self.assertEqual((again, self.calls), (path, 1))
+
+    def test_altered_download_is_rejected_and_not_kept(self):
+        from pathlib import Path
+        self.served = self.payload + b"!"
+        with self.assertRaises(ValueError):
+            score.reference_core("gba", "linux-arm64", self.ref)
+        self.assertEqual([p for p in Path(self.tmp.name).rglob("*") if p.is_file()], [])
+
+    def test_unpublished_target_and_uncalibrated_console(self):
+        self.assertEqual(score.reference_core("gba", "windows-x64", self.ref)[1], "no published reference core for windows-x64")
+        self.assertEqual(score.reference_core("snes", "linux-arm64", self.ref)[1], "reference not measured yet")
+
+    def test_shipped_reference_points_at_the_pinned_core(self):
+        ref = score.reference()
+        gba = ref["consoles"]["gba"]
+        self.assertEqual(gba["downloads"]["linux-arm64"]["sha256"], gba["core_sha256"])

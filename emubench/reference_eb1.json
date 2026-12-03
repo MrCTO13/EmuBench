@@ -22,7 +22,8 @@
           "65C816 basic": "fail",
           "SPC700": "pass"
         }
-      }
+      },
+      "downloads": {}
     },
     "gba": {
       "device": "Anbernic RG35XX SP (Allwinner H700, performance governor, plugged in)",
@@ -44,6 +45,14 @@
           "ARM": "fail",
           "Thumb": "fail",
           "Memory": "pass"
+        }
+      },
+      "downloads": {
+        "linux-arm64": {
+          "url": "https://github.com/MrCTO13/EmuBench/releases/download/reference-eb1-draft-2/mgba_libretro-0.10.5-26b7884b-linux-arm64.so",
+          "sha256": "1d0ac685a93d3218a561720c502808a062b6fee3d80a9b22d46686a18e130f4a",
+          "license": "MPL-2.0",
+          "source": "https://github.com/mgba-emu/mgba/tree/26b7884bc25a5933960f3cdcd98bac1ae14d42e2"
         }
       }
     }

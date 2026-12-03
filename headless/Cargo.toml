@@ -1,0 +1,22 @@
+# Copyright Mr.CTO
+[package]
+name = "emubench-headless"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[lib]
+crate-type = ["rlib", "staticlib", "cdylib"]
+
+[[bin]]
+name = "emubench-worker"
+path = "src/main.rs"
+
+[dependencies]
+libc = "=0.2.191"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+panic = "abort"

@@ -13,8 +13,7 @@ function median(values){const v=values.slice().sort((a,b)=>a-b),i=Math.floor(v.l
 function checkLabel(names,outcomes){
   const c={passed:0,failed:0,unreadable:0,"not run":0};
   for(const k of names){const v=outcomes[k];c[v==="pass"?"passed":v==="fail"?"failed":v==="unresolved"?"unreadable":"not run"]++;}
-  if(c.passed===names.length)return names.length+"/"+names.length+" checks passed";
-  return Object.entries(c).filter(([,n])=>n).map(([k,n])=>n+" "+k).join(" · ");
+  return [c.passed+"/"+names.length+" checks passed",...Object.entries(c).filter(([k,n])=>k!=="passed"&&n).map(([k,n])=>n+" "+k)].join(" · ");
 }
 function conformance(r){
   const consoleId=r.profile.split("-")[0], names=consoleId==="snes"?["65C816 basic","SPC700","SA-1 multiply","Super FX immediate","DSP-1 fixed-point multiply"]:consoleId==="gba"?["ARM","Thumb","Memory"]:consoleId==="gbc"?Object.keys(r.accuracy?.checks||{}):[];

@@ -25,8 +25,7 @@ function speedLabel(r){return Number.isFinite(r.speed_x)?r.speed_x.toFixed(2)+'�
 function checkLabel(names,outcomes){
   const c={passed:0,failed:0,unreadable:0,"not run":0};
   for(const k of names){const v=outcomes[k];c[v==="pass"?"passed":v==="fail"?"failed":v==="unresolved"?"unreadable":"not run"]++;}
-  if(c.passed===names.length)return names.length+"/"+names.length+" checks passed";
-  return Object.entries(c).filter(([,n])=>n).map(([k,n])=>n+" "+k).join(" · ");
+  return [c.passed+"/"+names.length+" checks passed",...Object.entries(c).filter(([k,n])=>k!=="passed"&&n).map(([k,n])=>n+" "+k)].join(" · ");
 }
 function diagnosticCount(r){
   const outcomes={...r.accuracy?.checks,...r.chips};

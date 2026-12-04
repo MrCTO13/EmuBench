@@ -52,6 +52,8 @@ def main(argv=None):
     eb1.add_argument("results", type=Path, nargs="+", help="Private result JSON files for one emulator build on one device")
     eb1.add_argument("--baseline", type=Path, nargs="+", help="Reference-emulator results from the same device (Emulator score)")
     eb1.add_argument("--json", action="store_true", help="Print the full report as JSON")
+    refcores = commands.add_parser("reference", help="Download the exact pinned EmuBench 1 reference cores for this device")
+    refcores.add_argument("--console", choices=("snes", "gba"), action="append", help="Only these consoles (default: all)")
     publish = commands.add_parser("publish", help="Review and publish a public score")
     publish.add_argument("result", type=Path)
     publish.add_argument("--game", default="Personal ROM", help="Optional public display title")
@@ -137,6 +139,18 @@ def main(argv=None):
             if not args.system_dir.is_dir():
                 raise ValueError("--system-dir requires a local directory")
             os.environ["EMUBENCH_SYSTEM_DIR"]=str(args.system_dir.resolve())
+        if args.command == "reference":
+            from . import score
+            missing = 0
+            for console in args.console or list(score.SCENES):
+                path, why = score.reference_core(console)
+                pinned = score.reference()["consoles"][console]
+                if path:
+                    print(f"{console.upper():<5} {pinned['emulator']} {pinned['version']} · {path}")
+                else:
+                    missing += 1
+                    print(f"{console.upper():<5} {pinned['emulator']} {pinned['version']} · not available here: {why}")
+            return 1 if missing else 0
         if args.command == "score":
             from . import score
             runs = score.load(args.results)

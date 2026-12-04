@@ -1,29 +1,37 @@
 {
-  "suite_version": "eb1-draft-2",
-  "note": "Reference ladder for EmuBench 1. Each console is measured in the lab on its reference device with a pinned emulator build; scenes are x-real-console-speed from accepted 3-pass runs (spread <= 3%, 10 s window). required_checks is the accuracy gate: exactly the pinned checks the reference build passed in its own run (reference_accuracy, failures included). Measured 2026-11-27 on an RG35XX SP class H700 (performance governor, on USB power, SoC cooled below 78 C before each scene), timing worker b55710dc. Until a console has scenes here it is uncalibrated and no Device score is given.",
+  "suite_version": "eb1-draft-3",
+  "note": "Reference ladder for EmuBench 1. Each console is measured in the lab on its reference device with a pinned emulator build; scenes are x-real-console-speed from accepted 3-pass runs (spread <= 3%, 10 s window). required_checks is the accuracy gate: exactly the pinned checks the reference build passed in its own run (reference_accuracy, failures included). Measured 2026-11-27 (GBA) and 2026-12-04 (SNES) on an RG35XX SP class H700 (performance governor, on USB power, SoC cooled below 78 C before each scene), timing worker b55710dc. Until a console has scenes here it is uncalibrated and no Device score is given.",
   "consoles": {
     "snes": {
       "device": "Anbernic RG35XX SP (Allwinner H700, performance governor, plugged in)",
-      "emulator": "Snes9x",
-      "version": "libretro nightly 2026-11-27+85d6ca7d",
-      "core_sha256": "86a9e0cacb8ae13ee90c40c711991692a5463cc9a2c8dc8c2a2d1b27b00d208d",
+      "emulator": "bsnes",
+      "version": "libretro f9344df",
+      "core_sha256": "3a22818f35bc73d8116c579ec54be286d44d73d2769b239d7c18c27000d8b7dc",
       "scenes": {
-        "snes-carter-easy-v1": 2.9266,
-        "snes-carter-normal-v1": 3.0708,
-        "snes-carter-hard-v1": 3.0496
+        "snes-carter-easy-v1": 0.6672,
+        "snes-carter-normal-v1": 0.6836,
+        "snes-carter-hard-v1": 0.6797
       },
       "required_checks": [
+        "65C816 basic",
         "SPC700"
       ],
       "reference_accuracy": {
         "suite": "cpu-memory-v1",
         "worker_sha256": "b55710dc8e619a849c109b7f77be9ae386d8ad94c3d27fd22af6d7bd20065f6e",
         "checks": {
-          "65C816 basic": "fail",
+          "65C816 basic": "pass",
           "SPC700": "pass"
         }
       },
-      "downloads": {}
+      "downloads": {},
+      "build": {
+        "recipe": "tools/reference/build-bsnes-linux-arm64.sh",
+        "source": "https://github.com/libretro/bsnes-libretro/tree/f9344df74b3a6de49996cd4841038443ef595502",
+        "license": "GPL-3.0",
+        "sha256": "3a22818f35bc73d8116c579ec54be286d44d73d2769b239d7c18c27000d8b7dc",
+        "note": "Not hosted: the core includes Sony's SPC700 boot program from upstream bsnes source; build it from the recipe."
+      }
     },
     "gba": {
       "device": "Anbernic RG35XX SP (Allwinner H700, performance governor, plugged in)",

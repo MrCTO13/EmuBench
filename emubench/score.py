@@ -31,7 +31,7 @@ from pathlib import Path
 from . import carter
 
 SUITE = "EmuBench 1 (draft)"
-VERSION = "eb1-draft-2"
+VERSION = "eb1-draft-3"
 REFERENCE_SCORE = 1000
 
 # Gameplay replays are the headline. Carter Circuit is a synthetic PPU sub-score
@@ -222,6 +222,9 @@ def reference_core(console, target=None, ref=None):
     target = target or catalog.host_target()
     entry = (pinned.get("downloads") or {}).get(target)
     if not entry:
+        build = pinned.get("build")
+        if build:
+            return None, f"build it with {build['recipe']}, expected sha256 {pinned['core_sha256']}"
         return None, f"no published reference core for {target}"
     sha = pinned["core_sha256"]
     if entry.get("sha256") != sha or not entry.get("url", "").startswith("https://github.com/MrCTO13/EmuBench/releases/download/"):

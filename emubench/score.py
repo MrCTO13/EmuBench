@@ -200,3 +200,54 @@ def describe(report, kind):
         lines.append(f"  {s['profile']:<24} {s['speed_x']:.2f}× · {s['average_fps']} avg / {s['low_1pct_fps']} 1% low / "
                      f"{s['min_fps']} min FPS · native {s['native_fps']:.2f} {s['region']}")
     return "\n".join(lines)
+
+
+DOWNLOAD_LIMIT = 64 * 1024 * 1024
+
+
+def reference_core(console, target=None, ref=None):
+    """Download (once) and verify the exact pinned reference core for this host.
+
+    Returns (path, None) or (None, reason). The file is accepted only when its SHA-256
+    equals the pinned core_sha256, so a moved or altered download can never be scored.
+    """
+    import hashlib
+    import tempfile
+    from urllib.request import Request
+    from . import catalog, engines
+    ref = ref or reference()
+    pinned = ref["consoles"].get(console)
+    if not pinned or not pinned.get("core_sha256"):
+        return None, "reference not measured yet"
+    target = target or catalog.host_target()
+    entry = (pinned.get("downloads") or {}).get(target)
+    if not entry:
+        return None, f"no published reference core for {target}"
+    sha = pinned["core_sha256"]
+    if entry.get("sha256") != sha or not entry.get("url", "").startswith("https://github.com/MrCTO13/EmuBench/releases/download/"):
+        raise ValueError("Reference download entry does not match the pinned core")
+    name = entry["url"].rsplit("/", 1)[1]
+    dest = engines.home() / "reference" / sha / name
+    if dest.is_file() and engines.digest(dest) == sha:
+        return dest, None
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    digest = hashlib.sha256()
+    with tempfile.NamedTemporaryFile(dir=dest.parent, delete=False) as staged:
+        try:
+            with engines.open_upstream(Request(entry["url"], headers={"User-Agent": "EmuBench/0.8"})) as response:
+                size = 0
+                while chunk := response.read(1 << 20):
+                    size += len(chunk)
+                    if size > DOWNLOAD_LIMIT:
+                        raise ValueError("Reference core download is unexpectedly large")
+                    digest.update(chunk)
+                    staged.write(chunk)
+            if digest.hexdigest() != sha:
+                raise ValueError("Downloaded reference core does not match the pinned SHA-256")
+        except BaseException:
+            staged.close()
+            Path(staged.name).unlink(missing_ok=True)
+            raise
+    Path(staged.name).chmod(0o755)
+    Path(staged.name).replace(dest)
+    return dest, None

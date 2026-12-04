@@ -170,3 +170,22 @@ class ReferenceCore(unittest.TestCase):
         ref = score.reference()
         gba = ref["consoles"]["gba"]
         self.assertEqual(gba["downloads"]["linux-arm64"]["sha256"], gba["core_sha256"])
+
+    def test_console_with_a_build_recipe_says_how_to_build_it(self):
+        recipe = "tools/reference/build-x.sh"
+        self.ref["consoles"]["snes"] = {"core_sha256": self.sha, "downloads": {}, "build": {"recipe": recipe}}
+        path, why = score.reference_core("snes", "linux-arm64", self.ref)
+        self.assertIsNone(path)
+        self.assertEqual(why, f"build it with {recipe}, expected sha256 {self.sha}")
+        self.assertEqual(self.calls, 0)
+
+    def test_shipped_build_recipe_matches_the_pinned_core(self):
+        from pathlib import Path
+        snes = score.reference()["consoles"]["snes"]
+        self.assertEqual(snes["downloads"], {})
+        self.assertEqual(snes["build"]["sha256"], snes["core_sha256"])
+        script = Path(__file__).resolve().parents[1] / snes["build"]["recipe"]
+        self.assertIn(f"SHA256={snes['core_sha256']}", script.read_text(encoding="utf-8"))
+        commit = snes["build"]["source"].rsplit("/", 1)[1]
+        dockerfile = script.with_name("Dockerfile.bsnes-linux-arm64").read_text(encoding="utf-8")
+        self.assertIn(f"COMMIT={commit}", dockerfile)

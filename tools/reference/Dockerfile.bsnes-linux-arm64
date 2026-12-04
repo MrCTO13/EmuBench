@@ -1,0 +1,23 @@
+# Builds the pinned EmuBench 1 SNES reference core. Run it through build-bsnes-linux-arm64.sh,
+# which checks the result against the pinned SHA-256.
+FROM ubuntu:22.04@sha256:b000e69a50ff940390233025e7a337fb8469b509e2334fa4d018ac30f3e18cdb
+
+# Everything that shapes the output is pinned. git and ca-certificates only fetch the source.
+# Ubuntu drops superseded versions from its archive; Launchpad keeps them:
+# https://launchpad.net/ubuntu/jammy/arm64
+RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+      gcc=4:11.2.0-1ubuntu1 g++=4:11.2.0-1ubuntu1 \
+      gcc-11=11.4.0-1ubuntu1~22.04.3 g++-11=11.4.0-1ubuntu1~22.04.3 \
+      libstdc++-11-dev=11.4.0-1ubuntu1~22.04.3 libc6-dev=2.35-0ubuntu3.18 \
+      binutils=2.38-4ubuntu2.14 make=4.3-4.1build1 \
+      git ca-certificates
+
+ARG COMMIT=f9344df74b3a6de49996cd4841038443ef595502
+WORKDIR /b
+RUN git init -q . && git config core.abbrev 7 \
+ && git fetch -q --depth 1 https://github.com/libretro/bsnes-libretro.git "$COMMIT" \
+ && git -c advice.detachedHead=false checkout -q --detach FETCH_HEAD \
+ && test "$(git rev-parse HEAD)" = "$COMMIT"
+
+# Upstream defaults: -O3 -fPIC -std=c++17, no LTO, no -march.
+RUN make -j4 platform=unix DEBUG=0
